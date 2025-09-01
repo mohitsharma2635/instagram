@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Sweet Question 💕</title>
+    
+    <!-- 
+    CUSTOMIZATION GUIDE:
+    - Colors: Edit CSS variables in :root for easy theme changes
+    - Text: Change main question and messages in the HTML body
+    - Animations: Adjust timing in CSS transitions and JS intervals
+    - Instagram handle: Update @ig_mohitsharma in the reveal panel
+    -->
+    
+    <style>
+        :root {
+            /* Theme Colors - Edit these for easy customization */
+            --primary-pink: #ff6b9d;
+            --secondary-peach: #ffa8cc;
+            --accent-purple: #c44569;
+            --bg-gradient-start: #ffeef8;
+            --bg-gradient-end: #f8e8ff;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #5d4e75;
+            --text-secondary: #8b7d93;
+            --shadow-color: rgba(196, 69, 105, 0.2);
+            --glow-color: rgba(255, 107, 157, 0.3);
+        }
+        
+        [data-theme="rose"] {
+            --primary-pink: #ff8fab;
+            --secondary-peach: #ffb3d1;
+            --accent-purple: #d63384;
+            --bg-gradient-start: #fff0f5;
+            --bg-gradient-end: #ffe4e6;
+        }
+        
+        [data-theme="amethyst"] {
+            --primary-pink: #b794f6;
+            --secondary-peach: #d6bcfa;
+            --accent-purple: #805ad5;
+            --bg-gradient-start: #f7fafc;
+            --bg-gradient-end: #edf2f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating Hearts Animation */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: var(--primary-pink);
+            opacity: 0.6;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--card-bg);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+
+        /* Main Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 50px 40px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px var(--shadow-color);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 10;
+            transition: all 0.4s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--primary-pink), var(--secondary-peach), var(--accent-purple));
+            border-radius: 27px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 0.7;
+        }
+
+        .card.shake {
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Typography */
+        .main-title {
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* Romantic Quote Section */
+        .quote-section {
+            margin: 30px 0 40px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-pink);
+            position: relative;
+        }
+
+        .quote-text {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-style: italic;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.6s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quote-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote-author {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: right;
+            margin-top: 10px;
+            opacity: 0;
+            transition: all 0.6s ease 0.2s;
+        }
+
+        .quote-author.show {
+            opacity: 1;
+        }
+
+        .quote-section::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            font-size: 3rem;
+            color: var(--primary-pink);
+            opacity: 0.4;
+            font-family: serif;
+        }
+
+        /* Buttons */
+        .button-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+        }
+
+        .btn:focus {
+            outline: 3px solid var(--glow-color);
+            outline-offset: 2px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, var(--primary-pink), var(--secondary-peach));
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 107, 157, 0.6);
+        }
+
+        .btn-no {
+            background: linear-gradient(45deg, #e9ecef, #f8f9fa);
+            color: var(--text-primary);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-no:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(45deg, #dee2e6, #e9ecef);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Instagram Panel */
+        .instagram-panel {
+            background: linear-gradient(135deg, var(--primary-pink), var(--accent-purple));
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            box-shadow: 0 10px 30px rgba(196, 69, 105, 0.3);
+        }
+
+        .instagram-panel.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .instagram-panel h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .handle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .handle {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn, .visit-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .copy-btn:hover, .visit-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--accent-purple);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-pink);
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .card {
+                padding: 40px 25px;
+                margin: 10px;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .button-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .handle-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Status Message for No Response */
+        .status-message {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .status-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Back Button */
+        .back-btn {
+            background: none;
+            border: 2px solid var(--text-secondary);
+            color: var(--text-secondary);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .back-btn:hover {
+            background: var(--text-secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Change theme">
+        🎨 Theme
+    </button>
+
+    <!-- Floating Hearts Background -->
+    <div class="hearts-bg" id="heartsContainer"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Main Card -->
+    <div class="card" id="mainCard">
+        <h1 class="main-title">Can I follow you on Instagram?</h1>
+        <p class="subtitle" id="subtitle">
+            I'd love to stay connected and see your beautiful moments ✨
+        </p>
+
+        <!-- Romantic Quote Section -->
+        <div class="quote-section">
+            <div class="quote-text" id="quoteText"></div>
+            <div class="quote-author" id="quoteAuthor"></div>
+        </div>
+
+        <div class="button-container">
+            <button class="btn btn-yes" onclick="handleYes()" aria-describedby="result-status">
+                Yes! 💕
+            </button>
+            <button class="btn btn-no" onclick="handleNo()" aria-describedby="result-status">
+                Not yet 🤔
+            </button>
+        </div>
+
+        <!-- Instagram Panel (Hidden by default) -->
+        <div class="instagram-panel" id="instagramPanel">
+            <h3>Yay! Here's my handle:</h3>
+            <div class="handle-container">
+                <span class="handle" id="instagramHandle">@ig_mohitsharma</span>
+                <button class="copy-btn" onclick="copyHandle()" aria-label="Copy Instagram handle">
+                    📋 Copy
+                </button>
+                <button class="visit-btn" onclick="visitProfile()" aria-label="Visit Instagram profile">
+                    🔗 Visit
+                </button>
+            </div>
+            <p>Thank you for saying yes! 🥰</p>
+        </div>
+
+        <!-- Status Message for No Response -->
+        <div class="status-message" id="statusMessage" aria-live="polite">
+            <span id="statusText"></span>
+            <br>
+            <button class="back-btn" onclick="resetCard()" style="display: none;" id="backBtn">
+                Try Again? 💫
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Theme Management
+        let currentTheme = 0;
+        const themes = ['light', 'rose', 'amethyst'];
+        
+        // Romantic Quotes Collection
+        const romanticQuotes = [
+            {
+                text: "In all the world, there is no heart for me like yours.",
+                author: "Maya Angelou"
+            },
+            {
+                text: "Love is composed of a single soul inhabiting two bodies.",
+                author: "Aristotle"
+            },
+            {
+                text: "The best thing to hold onto in life is each other.",
+                author: "Audrey Hepburn"
+            },
+            {
+                text: "You are my today and all of my tomorrows.",
+                author: "Leo Christopher"
+            },
+            {
+                text: "In your smile, I see something more beautiful than the stars.",
+                author: "Beth Revis"
+            },
+            {
+                text: "Every love story is beautiful, but ours is my favorite.",
+                author: "Unknown"
+            },
+            {
+                text: "You are the poetry I never knew how to write.",
+                author: "Unknown"
+            },
+            {
+                text: "I choose you. And I'll choose you over and over again.",
+                author: "Unknown"
+            },
+            {
+                text: "You make my heart smile in ways I never knew were possible.",
+                author: "Unknown"
+            },
+            {
+                text: "Life is a flower of which love is the honey.",
+                author: "Victor Hugo"
+            }
+        ];
+        
+        let currentQuoteIndex = 0;
+        
+        function displayQuote(index) {
+            const quoteText = document.getElementById('quoteText');
+            const quoteAuthor = document.getElementById('quoteAuthor');
+            
+            // Fade out current quote
+            quoteText.classList.remove('show');
+            quoteAuthor.classList.remove('show');
+            
+            setTimeout(() => {
+                // Update content
+                quoteText.textContent = romanticQuotes[index].text;
+                quoteAuthor.textContent = `— ${romanticQuotes[index].author}`;
+                
+                // Fade in new quote
+                quoteText.classList.add('show');
+                quoteAuthor.classList.add('show');
+            }, 300);
+        }
+        
+        function cycleQuotes() {
+            currentQuoteIndex = (currentQuoteIndex + 1) % romanticQuotes.length;
+            displayQuote(currentQuoteIndex);
+        }
+        
+        function toggleTheme() {
+            currentTheme = (currentTheme + 1) % themes.length;
+            document.body.setAttribute('data-theme', themes[currentTheme]);
+        }
+
+        // Floating Hearts Animation
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '💖';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            
+            document.getElementById('heartsContainer').appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        // Create hearts periodically
+        setInterval(createHeart, 800);
+
+        // Initialize some hearts
+        for (let i = 0; i < 5; i++) {
+            setTimeout(createHeart, i * 200);
+        }
+
+        // Button Handlers
+        function handleYes() {
+            const panel = document.getElementById('instagramPanel');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            // Hide status message if showing
+            statusMessage.classList.remove('show');
+            document.getElementById('backBtn').style.display = 'none';
+            
+            // Show Instagram panel with animation
+            panel.classList.add('show');
+            
+            // Create confetti effect
+            createConfetti();
+            
+            // Update subtitle
+            document.getElementById('subtitle').textContent = "Awesome! Let's connect 🌟";
+            
+            // Remove shake class if present
+            document.getElementById('mainCard').classList.remove('shake');
+            
+            // Announce to screen readers
+            announceToScreenReader("Instagram panel revealed with handle information");
+        }
+
+        function handleNo() {
+            const panel = document.getElementById('instagramPanel');
+            const statusMessage = document.getElementById('statusMessage');
+            const statusText = document.getElementById('statusText');
+            const backBtn = document.getElementById('backBtn');
+            const card = document.getElementById('mainCard');
+            
+            // Hide Instagram panel
+            panel.classList.remove('show');
+            
+            // Show status message
+            statusText.innerHTML = '😢 No worries—still friends? 🥺';
+            statusMessage.classList.add('show');
+            backBtn.style.display = 'inline-block';
+            
+            // Add shake animation
+            card.classList.add('shake');
+            
+            // Update subtitle
+            document.getElementById('subtitle').textContent = "Maybe another time? 💔";
+            
+            // Announce to screen readers
+            announceToScreenReader("No selected, showing alternative message");
+        }
+
+        function resetCard() {
+            const panel = document.getElementById('instagramPanel');
+            const statusMessage = document.getElementById('statusMessage');
+            const card = document.getElementById('mainCard');
+            
+            // Reset all states
+            panel.classList.remove('show');
+            statusMessage.classList.remove('show');
+            card.classList.remove('shake');
+            document.getElementById('backBtn').style.display = 'none';
+            
+            // Reset subtitle
+            document.getElementById('subtitle').textContent = "I'd love to stay connected and see your beautiful moments ✨";
+            
+            // Announce to screen readers
+            announceToScreenReader("Card reset to initial state");
+        }
+
+        // Copy Handle Function
+        async function copyHandle() {
+            const handle = '@ig_mohitsharma';
+            try {
+                await navigator.clipboard.writeText(handle);
+                showToast('Copied! 📋');
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = handle;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Copied! 📋');
+            }
+        }
+
+        // Visit Profile Function
+        function visitProfile() {
+            window.open('https://instagram.com/ig_mohitsharma', '_blank', 'noopener,noreferrer');
+            showToast('Opening Instagram... 🔗');
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Confetti Effect
+        function createConfetti() {
+            const colors = [
+                'var(--primary-pink)',
+                'var(--secondary-peach)',
+                'var(--accent-purple)',
+                '#ffd700',
+                '#ff69b4'
+            ];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 50);
+            }
+        }
+
+        // Screen Reader Announcements
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.className = 'sr-only';
+            announcement.textContent = message;
+            
+            document.body.appendChild(announcement);
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (e.target.classList.contains('btn')) {
+                    e.preventDefault();
+                    e.target.click();
+                }
+            }
+        });
+
+        // Enhanced card glow on mouse move
+        document.getElementById('mainCard').addEventListener('mousemove', function(e) {
+            const card = this;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (y - centerY) / 20;
+            const rotateY = (centerX - x) / 20;
+            
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        document.getElementById('mainCard').addEventListener('mouseleave', function() {
+            this.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add some initial visual polish
+            setTimeout(() => {
+                document.getElementById('mainCard').style.animation = 'none';
+            }, 500);
+            
+            // Initialize first quote
+            displayQuote(0);
+            
+            // Start quote cycling every 4 seconds
+            setInterval(cycleQuotes, 4000);
+        });
+    </script>
+</body>
+</html>
